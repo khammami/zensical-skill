@@ -1,0 +1,27 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "zensical-skills",
+  "description": "Agent skills and reference documentation for Zensical static sites and MkDocs migrations.",
+  "owner": {
+    "name": "Khalil Hammami",
+    "url": "https://www.khammami.tn/"
+  },
+  "plugins": [
+    {
+      "name": "zensical",
+      "description": "Zensical authoring, configuration, theme customization, migration, and CLI scripts.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./zensical"
+      ],
+      "keywords": [
+        "zensical",
+        "mkdocs",
+        "documentation",
+        "static-site"
+      ]
+    }
+  ]
+}

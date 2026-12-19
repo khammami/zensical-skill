@@ -1,0 +1,13 @@
+# GitLab Pages job for a Zensical site (save as .gitlab-ci.yml).
+# From the official "Publish your site" page. Untick "Use unique domain" in the Pages settings
+# for a stable URL, and set Pages visibility if the site must be public.
+pages:
+  stage: deploy
+  image: python:latest
+  script:
+    - pip install zensical               # pin for reproducible builds: "zensical==0.1.1"
+    - zensical build --clean             # add --strict to fail on warnings
+  pages:
+    publish: site                        # GitLab's default folder is `public`; this overrides it
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

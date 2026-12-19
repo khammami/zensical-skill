@@ -1,0 +1,177 @@
+# =====================================================================================
+# zensical.toml: commented starter for Zensical (checked on 0.1.1, November 2026)
+#
+# Lines WITHOUT "#~" are the official `zensical new` scaffold, plus comments.
+# Lines starting with "#~" are optional: delete the "#~ " to switch them on, but first
+# create the file or folder they point to (a missing CSS/JS/logo/favicon/nav file is NOT
+# reported by the build; it just 404s or shows a dead link).
+#
+# Rules that bite
+#   1. Plain [project] keys (site_name, nav, extra_css, exclude_docs ...) go BEFORE the first
+#      [project.xxx] header. A key placed after [project.theme] silently becomes a theme setting.
+#   2. exclude_docs / draft_docs / not_in_nav are multi-line STRINGS (.gitignore syntax), not arrays.
+#   3. Plugins Zensical does not implement are silently ignored (references/plugins-extensions.md).
+#   4. Bundled icon names are checked at build time: a wrong one FAILS the build
+#      (find one with: python3 scripts/find_icon.py rocket).
+#
+# Check:  python3 scripts/lint_config.py zensical.toml  &&  zensical build --clean --strict
+# =====================================================================================
+
+[project]
+site_name = "Documentation"
+# Canonical URL. Needed by navigation.instant, llmstxt and social cards; drop it for offline builds.
+site_url = "https://www.example.com/"
+#~ site_description = "One sentence: default <meta name=description> for pages without one"
+#~ site_author = "Your Name"
+#~ copyright = "Copyright &copy; 2026 Your Name"
+
+# Repository links (the edit/view buttons also need the content.action.* flags below).
+# With a GitHub or GitLab repo_url the default edit_uri points at branch "master": set it if yours is "main".
+#~ repo_url = "https://github.com/you/repo"
+#~ repo_name = "you/repo"
+#~ edit_uri = "edit/main/docs/"
+
+# Navigation. Omit `nav` to build it from the folder tree. Every file must exist in docs/.
+nav = [
+  { "Get started" = "index.md" },
+  { "Markdown in 5min" = "markdown.md" },
+]
+
+# Extra assets. Paths are relative to docs/; create the files first.
+#~ extra_css = ["stylesheets/extra.css"]
+#~ extra_javascript = [
+#~   "javascripts/extra.js",
+#~   { path = "javascripts/app.js", type = "module" },
+#~ ]
+
+# Keep files out of the site (.gitignore syntax, one pattern per line, relative to docs/).
+#~ exclude_docs = """
+#~ drafts/
+#~ *.tmp
+#~ """
+# Draft pages are shown by `zensical serve` and left out of `zensical build`.
+#~ draft_docs = """
+#~ wip/
+#~ """
+# Built and linkable, but not listed in the navigation.
+#~ not_in_nav = """
+#~ /hidden.md
+#~ """
+
+[project.theme]
+# "modern" is the default; "classic" keeps the Material for MkDocs look.
+#~ variant = "classic"
+language = "en"
+# What each flag does: references/theme.md. More flags: content.action.edit/view, header.autohide,
+# navigation.tabs, navigation.expand, toc.follow ...
+features = [
+  "announce.dismiss",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+#~ font.text = "Inter"
+#~ font.code = "JetBrains Mono"
+# Relative to docs/.
+#~ favicon = "assets/favicon.png"
+
+# Bundled icon sets: material/, fontawesome/, lucide/, octicons/, simple/.
+#~ [project.theme.icon]
+#~ logo = "lucide/book-open"
+#~ repo = "fontawesome/brands/github"
+
+# Colour scheme toggle: automatic, light, dark. Add primary/accent per entry (built-in colour
+# names only, see references/theme.md; or primary = "custom" plus your own CSS variables).
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+#~ primary = "indigo"
+#~ accent = "indigo"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+#~ primary = "indigo"
+#~ accent = "orange"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+# Footer notice and social links. Read the note in setup/footer.md before removing the generator notice.
+#~ [project.extra]
+#~ generator = false
+#~
+#~ [[project.extra.social]]
+#~ icon = "fontawesome/brands/github"
+#~ link = "https://github.com/you"
+#~ name = "GitHub"
+
+# Plugins. Search is always on. One table per plugin; an empty table enables it with defaults.
+# Only plugins listed in references/plugins-extensions.md exist, others are silently ignored.
+#~ [project.plugins.tags]
+#~ [project.plugins.glightbox]
+#~
+#~ [project.plugins.minify]
+#~ minify_html = true
+#~
+#~ [project.plugins.redirects.redirect_maps]
+#~ "old-page.md" = "index.md"
+#~
+# llms.txt index plus Markdown copies of pages (needs site_url).
+#~ [project.plugins.llmstxt.sections]
+#~ Docs = ["*.md"]
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.magiclink = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}
+# Optional extras
+#~ toc.toc_depth = 3                       # headings listed in the right-hand table of contents
+#~ pymdownx.blocks.caption = {}            # figure captions (authoring/images)
+#~ pymdownx.quotes.callouts = true         # GitHub-style alerts: > [!NOTE]
+#~ pymdownx.snippets = {}                  # --8<-- "file": paths resolve from the working directory
+#~ pymdownx.tabbed.slugify.object = "pymdownx.slugs.slugify"   # readable tab anchors
+#~ pymdownx.tabbed.slugify.kwds.case = "lower"
