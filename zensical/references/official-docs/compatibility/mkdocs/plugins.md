@@ -37,6 +37,42 @@ If your project already uses `zensical.toml`:
 minify_html = true
 ```
 
+### Multiple instances
+
+Multiple instances can be configured for plugins such as [`blog`](#blog) and [`optimize`](#optimize). Each instance is configured separately. For example, two blogs can be configured with different directories:
+
+=== "`zensical.toml`"
+
+    ``` toml
+    [[project.plugins]]
+    blog = { blog_dir = "blog1" }
+
+    [[project.plugins]]
+    blog = { blog_dir = "blog2" }
+    ```
+
+=== "`mkdocs.yml`"
+
+    ``` yaml
+    plugins:
+      - blog:
+          blog_dir: blog1
+      - blog:
+          blog_dir: blog2
+    ```
+
+In TOML, `plugins` must be defined as an array because duplicate keys are not allowed in a table. An array item is defined by each `[[project.plugins]]` entry. Other plugins must also be included in this array, instead of being configured under `[project.plugins.<name>]`.
+
+Alternatively, the same array can be defined inline under `[project]`:
+
+``` toml
+[project]
+plugins = [
+  { blog = { blog_dir = "blog1" } },
+  { blog = { blog_dir = "blog2" } },
+]
+```
+
 ### Validation and ignored settings
 
 - **Unsupported plugins:** Configuration for plugins not listed under
@@ -347,6 +383,88 @@ For more information, see [plugin documentation][gh-admonitions].
 
 ---
 
+### `git-authors`
+
+_Since [0.1.5]_
+
+Page and site authors are listed from surviving source lines with `git blame`.
+
+In Markdown, HTML summaries are inserted with `{{ git_page_authors }}` and `{{ git_site_authors }}`. The same summaries and structured `git_info` data are also provided as template variables.
+
+<div class="mdx-plugin-settings" markdown>
+
+| Setting | Default | Description |
+| ------- | ------- | ----------- |
+| `enabled` | `true` | Whether Git authorship is added to pages. |
+| `enabled_on_serve` | `true` | Whether authorship is processed during `zensical serve`. |
+| `show_contribution` | `false` | Whether contribution percentages are shown; page percentages are omitted for a single author. |
+| `show_line_count` | `false` | Whether line counts are shown in the site-author summary. |
+| `show_email_address` | `true` | Whether author names are linked with the configured `href`. |
+| `href` | `mailto:{email}` | Author link format, with `{email}` and `{name}` fields. |
+| `add_co_authors` | `false` | Whether commit co-authors are included. |
+| `count_empty_lines` | `true` | Whether empty source lines are counted toward contributions. |
+| `sort_authors_by` | `name` | Sort order: `name` or descending `contribution`; contribution or line-count displays also select contribution order. |
+| `authorship_threshold_percent` | `0` | Percentage above which page authors are retained; `0` disables filtering and single authors are always retained. |
+| `ignore_authors` | `[]` | Email addresses excluded from contribution counts. |
+| `ignore_commits` | `""` | File containing commits ignored by blame, relative to the configuration directory. |
+| `exclude` | `[]` | Source paths or glob patterns excluded from authorship processing, relative to `docs_dir`. |
+| `fallback_to_empty` | `false` | Whether missing repositories or Git are replaced with empty summaries. |
+| `strict` | `true` | Fallback diagnostics are emitted as warnings; with `false`, informational messages are used. |
+
+</div>
+
+**Differences**:
+
+- **Author links:** Only `{email}` and `{name}` fields and escaped braces are supported in `href`. Format specifications and conversions are rejected. Rendered author names and link attributes are HTML-escaped.
+- **Sorting:** Contribution sorting is always descending for page and site authors, including when `sort_authors_by: contribution` is set without contribution displays.
+- **Co-authors:** Mailmap identities are also applied to co-authors. Repeated co-author trailers and aliases of the commit author are counted once.
+- **Exclusion patterns:** Glob matching is performed with [glob patterns], as in [`exclude`](#exclude). Invalid patterns are rejected.
+- **Source repositories:** Each physical source's repository is used, including linked worktrees and sources reached through symlinks. Generated pages are given empty page-author lists; site-author summaries remain available.
+- **Shallow clones:** Available history is used with a warning, and authorship may be incomplete. Full history must be fetched through the checkout configuration.
+- **Preview:** Git state is refreshed on the next content rebuild during `zensical serve`; Git metadata is not watched separately.
+
+For more information, see the [plugin documentation][git-authors].
+
+---
+
+### `git-revision-date-localized`
+
+_Since [0.1.3]_
+
+Display localized revision and creation dates from Git history.
+
+<div class="mdx-plugin-settings" markdown>
+
+| Setting | Default | Description |
+| ------- | ------- | ----------- |
+| `enabled` | `true` | Whether Git dates are added to pages. |
+| `type` | `date` | Display format: `date`, `datetime`, `iso_date`, `iso_datetime`, `timeago`, or `custom`. |
+| `locale` | `null` | Locale used when no page-level `locale` is set; the theme language is used when omitted. |
+| `timezone` | `UTC` | IANA time zone used for date display. |
+| `custom_format` | `%d. %B %Y` | Localized strftime pattern used by `type: custom`. |
+| `enable_creation_date` | `false` | Whether the original creation date is included. |
+| `enable_git_follow` | `true` | Whether file history is followed across renames and moves. |
+| `ignored_commits_file` | `null` | File containing revision commits to ignore, relative to the configuration directory; creation history is preserved. |
+| `exclude` | `[]` | Source paths or glob patterns excluded from date processing, relative to `docs_dir`. |
+| `fallback_to_build_date` | `false` | Whether Git errors are replaced with the build timestamp. |
+| `strict` | `true` | Fallback diagnostics are emitted as warnings; with `false`, informational messages are used. |
+| `enable_parallel_processing` | `true` | Whether per-page history queries are run concurrently. |
+
+</div>
+
+**Differences**:
+
+- **Localization:** ICU is used instead of Babel. Small differences in localized wording, punctuation, and custom formats are possible.
+- **Relative dates:** Browser-relative dates are formatted with `Intl.RelativeTimeFormat` instead of timeago.js. Relative wording and rounding can differ. An ISO date is provided for printing.
+- **Shallow clones:** Available history is used with a warning. Revision and creation dates may be incomplete. Full history must be fetched through the checkout configuration; repositories are never fetched or modified by Zensical.
+- **Fallback timestamps:** One build timestamp is shared by creation and revision fallbacks. Warnings caused by separate fallback clock reads upstream are avoided.
+- **Caching and preview:** Raw history results are cached between builds. Git state is refreshed on the next content rebuild during `zensical serve`; Git metadata is not watched separately.
+- **Parallel processing:** History queries are bounded by the available CPU count, with at most ten concurrent queries. With `enable_parallel_processing: false`, queries are run serially.
+
+For more information, see the [plugin documentation][git-revision-date-localized].
+
+---
+
 ### `glightbox`
 
 _Since [0.0.35]_
@@ -410,6 +528,89 @@ For more information, see the [plugin documentation][include-markdown] and [PyMd
 
 ---
 
+### `jupyter`
+
+!!! note "The plugin must be configured as `mkdocs-jupyter`."
+
+_Since [0.1.7]_
+
+Render Jupyter notebooks, with saved outputs, attachments, page metadata, and a table of contents. Python scripts and Markdown notebooks are also supported through Jupytext.
+
+The notebook runtime must be installed separately:
+
+``` sh
+pip install "nbconvert>=7.2.9,<8" "jupytext>=1.13.8,<2"
+```
+
+For Python notebook execution, `ipykernel` must also be installed:
+
+``` sh
+pip install "ipykernel>=6,<8"
+```
+
+=== "`zensical.toml`"
+
+    ``` toml
+    [project.plugins.mkdocs-jupyter]
+    include_source = true
+    ```
+
+=== "`mkdocs.yml`"
+
+    ``` yaml
+    plugins:
+      - mkdocs-jupyter:
+          include_source: true
+    ```
+
+<div class="mdx-plugin-settings" markdown>
+
+| Setting | Default | Description |
+| ------- | ------- | ----------- |
+| `enabled` | `true` | Whether notebook processing is enabled. |
+| `include` | `["*.py", "*.ipynb", "*.md"]` | Source patterns selected for notebook processing. Markdown files must declare a Python kernel in Jupytext metadata. |
+| `ignore` | `[]` | Source patterns excluded from notebook processing. |
+| `execute` | `false` | Whether notebooks are executed before conversion. Only trusted notebooks should be executed. |
+| `execute_ignore` | `[]` | Source patterns excluded from execution; saved outputs are retained. |
+| `kernel_name` | `""` | Execution kernel override; otherwise the notebook's kernel is used. |
+| `allow_errors` | `true` | Whether execution errors are retained as notebook output instead of aborting the build. |
+| `markdown_cell_processor` | `jupyter` | Markdown cells are processed by nbconvert; with `mkdocs`, site Markdown extensions are applied instead. |
+| `include_source` | `false` | Whether the notebook source is published beside its page and exposed through `page.nb_url`. |
+| `ignore_h1_titles` | `false` | Whether notebook H1 headings are excluded from page-title selection. Headings remain in page content and the table of contents. |
+| `show_input` | `true` | Whether code inputs are shown. |
+| `no_input` | `false` | Whether code inputs and input/output prompts are hidden. |
+| `no_prompt` | `false` | Whether input/output prompts are hidden while cell content is retained. |
+| `remove_tag_config` | `{}` | Tag-removal options: `remove_cell_tags`, `remove_input_tags`, `remove_all_outputs_tags`, and `remove_single_output_tags`. |
+| `toc_depth` | `6` | Maximum heading level retained in the table of contents. |
+| `theme` | `""` | Notebook colors follow the site's color scheme; `light` or `dark` fixes the notebook theme. |
+| `dark_scheme` | `slate` | Site color scheme identified as dark when the notebook theme is automatic. |
+| `dark_selector` | `null` | Optional CSS selector matched against the notebook or its ancestors; matching selects dark colors. |
+| `highlight_extra_classes` | `""` | Additional classes applied to highlighted code and output containers. |
+| `include_requirejs` | `false` | Whether RequireJS is loaded for outputs such as widgets and Plotly. |
+| `mathjax_version` | `4` | MathJax major version: `2`, `3`, or `4`. |
+| `custom_mathjax_url` | `""` | URL of the selected MathJax component; otherwise a version-specific CDN URL is used. |
+| `custom_template` | `null` | Custom nbconvert template, relative to the project root. |
+| `html_exporter_options` | `{}` | Additional configurable nbconvert `HTMLExporter` traits, such as `embed_images` and `sanitize_html`. |
+| `data_files` | `{}` | Notebook source paths mapped to lists of project-relative files published beside the rendered page. |
+| `cache` | `true` | Whether converted notebooks are cached between builds. |
+| `cache_dir` | `.cache/mkdocs-jupyter` | Directory used for notebook conversion caches. |
+
+</div>
+
+**Differences**:
+
+- `page.nb_url` is exposed only when `include_source: true`. Download filenames are percent-encoded.
+- Jupytext format metadata is not exposed as page metadata; page settings must be placed in the first Markdown cell.
+- Only notebook sources inside `docs_dir` are supported. External `notebook_dirs` mounts are rejected.
+- `execute_include` is not supported. Execution exclusions can be configured through `execute_ignore`.
+- Unknown settings and invalid exporter options are rejected. Exporter templates, filters, and preprocessing are managed by the notebook pipeline; dedicated plugin settings must be used instead.
+- Only the first tag in each tag-removal list is applied, matching the upstream plugin. Empty lists are accepted.
+- During `zensical serve`, rebuilds are not triggered by changes to embedded images or custom notebook templates alone.
+
+For more information, see the [plugin documentation][jupyter].
+
+---
+
 ### `literate-nav`
 
 _Since [0.0.58]_
@@ -448,13 +649,14 @@ An `llms.txt` index and Markdown copies of selected pages are generated.
 | `base_url`             | `site_url` | Base URL used for links to generated Markdown pages.                              |
 | `full_output`          | `null`     | Path of an optional file containing the full text of selected pages.              |
 | `autoclean`            | `true`     | Clean generated HTML before conversion to Markdown.                               |
+| `preprocess`           | `null`     | Python function called before HTML is converted to Markdown.                      |
 
 </div>
 
 **Differences**:
 
 - With `content.action.copy` in the theme's `features` list, a "Copy as Markdown" button is shown on pages with a Markdown equivalent.
-- Zensical silently ignores `preprocess`. Custom Python preprocessing functions are not run.
+- An HTML string is passed to `preprocess` instead of a `BeautifulSoup` instance. Any HTML manipulation library, such as `beautifulsoup4` or `lxml`, must be added to the project's dependencies and used within the function.
 - mkdocstrings source listings and empty code elements are omitted, even with `autoclean: false`.
 - `full_output` must be a relative file path inside `site_dir`, different from `llms.txt`. Absolute paths and empty, `.` or `..` path components are rejected.
 
@@ -1108,9 +1310,7 @@ do not imply release dates.
 
 ### Planned
 
-- [ ] [`git-authors`][git-authors]
 - [ ] [`git-committers`][git-committers]
-- [ ] [`git-revision-date-localized`][git-revision-date-localized]
 
 _Review our public [backlog] for additional plugins we may support later._
 
@@ -1141,6 +1341,10 @@ without using their original codebases.
 [0.0.72]: https://github.com/zensical/zensical/releases/tag/v0.0.72
 [0.0.74]: https://github.com/zensical/zensical/releases/tag/v0.0.74
 [0.1.1]: https://github.com/zensical/zensical/releases/tag/v0.1.1
+[0.1.3]: https://github.com/zensical/zensical/releases/tag/v0.1.3
+[0.1.4]: https://github.com/zensical/zensical/releases/tag/v0.1.4
+[0.1.5]: https://github.com/zensical/zensical/releases/tag/v0.1.5
+[0.1.7]: https://github.com/zensical/zensical/releases/tag/v0.1.7
 [Additional JavaScript]: ../../customization.md#additional-javascript
 [api-autonav]: https://github.com/tlambert03/mkdocs-api-autonav#configuration
 [audio]: https://github.com/jfcmontmorency/mkdocs-audio
@@ -1164,6 +1368,7 @@ without using their original codebases.
 [glightbox]: https://blueswen.github.io/mkdocs-glightbox/
 [glob patterns]: https://docs.rs/globset/latest/globset/#syntax
 [include-markdown]: https://pypi.org/project/mkdocs-include-markdown-plugin/7.3.0/
+[jupyter]: https://github.com/danielfrg/mkdocs-jupyter
 [literate-nav]: https://oprypin.github.io/mkdocs-literate-nav/
 [llmstxt]: https://pawamoy.github.io/mkdocs-llmstxt/
 [macros]: https://mkdocs-macros-plugin.readthedocs.io/en/latest/

@@ -1,6 +1,6 @@
 # Theme, navigation and look & feel
 
-Snapshot: Zensical 0.1.1 (2026-11-10). Source pages in `official-docs/`: `setup/navigation.md`,
+Snapshot: Zensical 0.1.8 (2026-12-24). Source pages in `official-docs/`: `setup/navigation.md`,
 `setup/colors.md`, `setup/fonts.md`, `setup/logo-and-icons.md`, `setup/header.md`,
 `setup/footer.md`, `setup/repository.md`, `setup/language.md`, `setup/search.md`.
 All TOML below goes under the headers shown; see `config.md` for ordering rules.
@@ -19,7 +19,7 @@ All TOML below goes under the headers shown; see `config.md` for ordering rules.
 
 ## Feature flags (`features = [ … ]`)
 
-Documented in 0.1.1. Anything else in the list is not documented (e.g. `search.share`,
+Documented in 0.1.8. Anything else in the list is not documented (e.g. `search.share`,
 `search.suggest` from Material have no documented effect).
 
 | Flag | Effect |

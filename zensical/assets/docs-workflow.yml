@@ -1,5 +1,5 @@
 # GitHub Pages workflow for a Zensical site (copy to .github/workflows/docs.yml).
-# Same as the one `zensical new` generates in 0.1.1. Repository settings -> Pages ->
+# Same as the one `zensical new` generates in 0.1.8. Repository settings -> Pages ->
 # Source must be "GitHub Actions". Check the scaffold of the Zensical version you use for
 # newer action versions; add --strict once the site builds clean.
 name: Documentation
@@ -21,10 +21,12 @@ jobs:
     steps:
       - uses: actions/configure-pages@v6
       - uses: actions/checkout@v7
+        # with:                             # needed by git-revision-date-localized and git-authors:
+        #   fetch-depth: 0                  # a depth-1 clone gives wrong dates (and fails --strict)
       - uses: actions/setup-python@v6
         with:
           python-version: 3.x
-      - run: pip install zensical          # pin for reproducible builds: "zensical==0.1.1"
+      - run: pip install zensical          # pin for reproducible builds: "zensical==0.1.8"
       - run: zensical build --clean        # add --strict to fail on warnings
       - uses: actions/upload-pages-artifact@v5
         with:

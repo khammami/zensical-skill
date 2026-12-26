@@ -1,6 +1,6 @@
 # Plugins and Markdown extensions
 
-Snapshot: Zensical 0.1.1 (2026-11-10). Authoritative source: `official-docs/compatibility/mkdocs/plugins.md`
+Snapshot: Zensical 0.1.8 (2026-12-24). Authoritative source: `official-docs/compatibility/mkdocs/plugins.md`
 (full settings tables per plugin: `grep -n -A30 '^### `NAME`'`). Markdown extensions:
 `official-docs/compatibility/markdown/`.
 
@@ -10,25 +10,28 @@ Snapshot: Zensical 0.1.1 (2026-11-10). Authoritative source: `official-docs/comp
   MkDocs plugin packages needed, except where noted). It does not import or run any other
   plugin.
 - `zensical.toml`: one table per plugin, `[project.plugins.NAME]` (empty table = enable with
-  defaults); a list such as `plugins = ["search", {tags = {}}]` is accepted too [tested 0.1.1].
-  `mkdocs.yml`: the usual `plugins:` list.
-- **Unsupported plugins are silently ignored**, even with `--strict` (verified: `gen-files`,
-  `git-revision-date-localized`, made-up names). Always check the table below before telling a
+  defaults); a list such as `plugins = ["search", {tags = {}}]` under `[project]` is accepted
+  too, and its entries are validated like table entries [tested 0.1.8]. `mkdocs.yml`: the usual
+  `plugins:` list.
+- **Unsupported plugins are silently ignored**, even with `--strict` (made-up names tested on
+  0.1.8; the docs say the same for `gen-files`). Always check the table below before telling a
   user that a plugin will do something.
 - Supported plugins **reject unknown option names** with an error (`unknown X option: y`),
   while options the docs mark as "ignored" (for example `search.lang`, `glightbox.loop`,
   `tags.tags_file`, `mkdocstrings.watch`) are accepted silently and do nothing.
   `scripts/lint_config.py` reports them, using the installed version's table.
-- Duplicate entries: warning (error with `--strict`); only one configuration is used. A
-  `material/` prefix is stripped from every plugin name (`material/search` = `search`)
-  [source, tested]; `social/…`, `privacy/…` and `optimize/…` name additional instances.
+- Duplicate entries: warning (error with `--strict`); only one configuration is used
+  [tested 0.1.8]. **Exception: several instances** of `blog`, `optimize`, `social`, `privacy`,
+  `tags` and `rss` are allowed (see "Several instances" below). A `material/` prefix is stripped
+  from every plugin name (`material/search` = `search`) [source]; `social/…`, `privacy/…` and
+  `optimize/…` name additional instances.
 - `search` is enabled even when not listed.
-- **Four plugins must be configured under their package-style name; the short name is silently
+- **Five plugins must be configured under their package-style name; the short name is silently
   ignored** (docs: "must be configured as"): `mkdocs-audio`, `mkdocs-video`, `mkdocs-autoapi`,
-  `mkdocs-nav-weight`.
+  `mkdocs-nav-weight`, `mkdocs-jupyter` [tested 0.1.8 for audio and jupyter].
 - Zensical Studio gives completion/validation for plugin options (`studio-spark-directives.md`).
 
-## Supported plugins (0.1.1)
+## Supported plugins (0.1.8)
 
 "Since" = first Zensical release with support (upgrade if the user runs older).
 
@@ -43,10 +46,13 @@ Snapshot: Zensical 0.1.1 (2026-11-10). Authoritative source: `official-docs/comp
 | `callouts` | 0.0.62 | Obsidian callouts as admonitions | Enables `pymdownx.quotes` callouts; ignores `aliases`, `breakless_lists`, `title_from_first_bold` |
 | `exclude` | 0.0.67 | Exclude files by glob/regex | `*` also matches `/`, `**` recursive, `{a,b}`; invalid globs rejected |
 | `gh-admonitions` | 0.0.67 | GitHub alerts as admonitions | `IMPORTANT`/`CAUTION` use default style |
+| `git-authors` | 0.1.5 | Page and site authors from `git blame`: `{{ git_page_authors }}`, `{{ git_site_authors }}` in Markdown, plus `git_info` in templates | Needs **full git history**: a shallow clone gives a warning and incomplete authors (CI: `fetch-depth: 0`). `href` takes only `{email}` and `{name}`; generated pages get no page authors |
+| `git-revision-date-localized` | 0.1.3 | "Last updated" / "created" dates from git history | `type`: `date`, `datetime`, `iso_date`, `iso_datetime`, `timeago`, `custom`. ICU instead of Babel (wording can differ); same shallow-clone warning, so CI needs `fetch-depth: 0` |
 | `glightbox` | 0.0.35 | Image lightbox | Ignores `touchNavigation`, `loop`, `effect`, `slide_effect`, `zoomable`, `draggable`, `background`, `shadow` |
 | `include-markdown` | 0.0.71 | `{% include-markdown "f.md" %}` | Converted to Snippets: per-include args, `start`/`end`, `heading_offset`, `rewrite_relative_urls`, globs, `cache` are ignored; paths relative to `docs_dir` (`./`/`../` = relative to the including file); includes outside `docs_dir` must be in `watch` |
+| `jupyter` (**`mkdocs-jupyter`**) | 0.1.7 | Renders `.ipynb` notebooks (and `.py`/`.md` through Jupytext) as pages, saved outputs kept | Configure as `[project.plugins.mkdocs-jupyter]`; `[project.plugins.jupyter]` is silently ignored. Install `pip install "nbconvert>=7.2.9,<8" "jupytext>=1.13.8,<2"` (no runtime = build error); `ipykernel` only to execute (`execute = true`, trusted notebooks only). Only notebooks inside `docs_dir`; no `execute_include` |
 | `literate-nav` | 0.0.58 | Nav from a Markdown list | – |
-| `llmstxt` | 0.0.67 | `llms.txt` + per-page Markdown copies | **Requires `site_url`**; `preprocess` ignored; `full_output` must be a relative path inside `site_dir`; `content.action.copy` adds "Copy as Markdown" |
+| `llmstxt` | 0.0.67 | `llms.txt` + per-page Markdown copies | **Requires `site_url`**; `preprocess` (since 0.1.2) = path to a script defining `preprocess(html, output)`: it gets the page HTML as a **`str`** (not `BeautifulSoup`) and the page's `.md` path, and **returns** the HTML to convert [tested 0.1.8]; a missing script is a build error; `full_output` must be a relative path inside `site_dir`; `content.action.copy` adds "Copy as Markdown" |
 | `macros` | 0.0.40 | Jinja variables/macros in Markdown | New environment per page (no cross-page state); only `define_env` hook; no `env.render`/`env.markdown`; limited `page` object; `include_yaml` list-of-mappings form not accepted |
 | `markdown-exec` | 0.0.47 | Execute fenced code, embed output | Install the package: `pip install markdown-exec` |
 | `markdownextradata` | 0.0.69 | Project settings/`extra` in Markdown via Jinja | Data outside project root skipped; YAML via SafeLoader (no `!!python/*`) |
@@ -57,7 +63,7 @@ Snapshot: Zensical 0.1.1 (2026-11-10). Authoritative source: `official-docs/comp
 | `mkdocstrings` | 0.0.11 | API docs from source | Install the handler (`pip install mkdocstrings-python`); sources outside the project are not watched; ignores `watch` |
 | `nav-weight` (`mkdocs-nav-weight`) | 0.0.69 | Nav order/titles/visibility from page metadata | Applied after other nav plugins |
 | `offline` | 0.0.3 | Search works from `file://` | Set `use_directory_urls = false` (done automatically for offline builds) |
-| `optimize` | 0.0.74 | PNG/JPEG optimisation | PNG needs `pngquant` on `PATH`; no optimisation during `serve` |
+| `optimize` | 0.0.74 | PNG/JPEG optimisation | **PNG needs `pngquant` on `PATH`, otherwise the build fails** (even with no PNG of your own: the theme favicon is one) [tested 0.1.8]; set `optimize_png = false` to skip PNGs. Several instances allowed. The docs say images are not optimised during `serve`; since 0.1.8 they are [tested 0.1.8] |
 | `privacy` | 0.0.72 | Self-host external assets, annotate external links | `assets_fetch_dir` must be a non-empty path relative to `site_dir`; first build downloads assets again |
 | `redirects` | 0.0.58 | Old URLs keep working | **Anchor redirects supported** (`"guide.md#old" = "ref.md#new"`) via `redirect.json` |
 | `rss` | 0.0.65 | RSS/JSON feeds | Ignores `cache_dir`, `use_material_social_cards` |
@@ -70,8 +76,32 @@ Snapshot: Zensical 0.1.1 (2026-11-10). Authoritative source: `official-docs/comp
 
 Not supported: **`gen-files`** (use `autoapi`/`api-autonav` or run generator scripts separately
 and commit the output; `uvx` one-off needs a `mkdocs.yml`), **`open-in-new-tab`** (copy its JS
-into `extra_javascript`), `hooks`. Planned: `git-authors`, `git-committers`,
-`git-revision-date-localized` (so "last updated" dates from git are **not** available yet).
+into `extra_javascript`), `hooks`. Planned (roadmap): `git-committers` only. Since 0.1.3 /
+0.1.5, "last updated" dates and authors from git **are** available through the two git plugins
+above; before those releases they were not (check the user's version).
+
+### Several instances
+
+`blog`, `optimize`, `social`, `privacy`, `tags` and `rss` may appear more than once. In TOML,
+`plugins` then has to be an array, because a table cannot repeat a key, and **every** plugin
+goes into that array. Mixing it with a `[project.plugins.NAME]` table is an error (`Plugin
+entries must be names or single-entry mappings`, or a TOML "declare twice" error) [tested 0.1.8,
+two blogs]:
+
+```toml
+[[project.plugins]]
+blog = { blog_dir = "blog1" }
+
+[[project.plugins]]
+blog = { blog_dir = "blog2" }
+
+[[project.plugins]]
+search = {}
+```
+
+An inline array under `[project]` works too: `plugins = [{ blog = {…} }, { blog = {…} }]`.
+`mkdocs.yml` just repeats the list entry. Any other plugin listed twice is a duplicate (warning,
+error with `--strict`).
 
 ## Plugin snippets that were build-tested
 
@@ -88,6 +118,10 @@ Guide = ["guide/*.md"]
 [project.plugins.blog]            # posts in docs/blog/posts/*.md with date + categories front matter
 [project.plugins.meta-descriptions]
 export_csv = true
+[project.plugins.git-revision-date-localized]   # git repo needed; CI checkout with fetch-depth: 0
+type = "iso_date"
+[project.plugins.git-authors]                   # then {{ git_page_authors }} in a Markdown page
+[project.plugins.mkdocs-jupyter]                # pip install nbconvert jupytext first
 ```
 
 `redirects` writes `old/index.html` stubs; anchor mappings go to `redirect.json`.

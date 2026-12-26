@@ -7,9 +7,9 @@ description: Zensical docs sites (zensical.toml). Covers setup, config, theme, M
 
 Zensical is the static site generator from the team behind Material for MkDocs: Markdown pages in
 `docs/`, settings in `zensical.toml` (an existing `mkdocs.yml` also works), HTML written to `site/`.
-It is a fast-moving 0.1.x beta (a release every few days), so **verify before you assert**.
+It is a fast-moving 0.1.x beta (about one release a week), so **verify before you assert**.
 
-**Bundled snapshot:** Zensical 0.1.1 (2026-11-10), official docs at commit `06654e9` (2026-11-13).
+**Bundled snapshot:** Zensical 0.1.8 (2026-12-24), official docs at commit `aeb6f1f` (2026-12-17).
 Paths below are relative to this skill's folder.
 
 ## Step 0: check what is current
@@ -24,12 +24,12 @@ python3 scripts/check_latest.py --no-notes
 | Exit | Meaning | What to do |
 | --- | --- | --- |
 | 0 | PyPI and docs match the snapshot | Answer from `references/`. |
-| 10 | Newer release and/or newer docs | Run `python3 scripts/check_latest.py` (adds release notes), then `python3 scripts/fetch_docs.py --diff --show`. Answer from the fresh text where it differs and say what is new. |
+| 10 | Newer release and/or newer docs | Run `python3 scripts/check_latest.py` (adds release notes, or commit subjects when GitHub's release API is blocked; `--log` forces the latter), then `python3 scripts/fetch_docs.py --diff --show`. Answer from the fresh text where it differs and say what is new. |
 | 20 / 21 | Network blocked / only partly reachable | With web fetch or search tools, read https://pypi.org/project/zensical/, https://github.com/zensical/zensical/releases and the page under https://zensical.org/docs/. Otherwise answer from the snapshot and say it may be outdated. |
 
 - If the user gives their version (`zensical --version`), compare it with the "Since 0.x.y" notes.
 - "What's new / latest features": start from `references/whats-new.md` (dated timeline, roadmap), then add
-  anything after 0.1.1 found in step 0, each with version, date and link.
+  anything after 0.1.8 found in step 0, each with version, date and link.
 - Always say where a claim comes from: live page, fresh clone, or the bundled snapshot.
 
 ## Where to look
@@ -49,7 +49,8 @@ python3 scripts/check_latest.py --no-notes
 | Anything else, exact wording | `grep -rn -i "term" references/official-docs/` (read its `README.md` first); page list with URLs in `references/docs-map.md` |
 
 Tools (Python standard library only):
-- `scripts/check_latest.py`: bundled snapshot vs PyPI and the docs repo (needs network).
+- `scripts/check_latest.py`: bundled snapshot vs PyPI and the docs repo; `--log` lists commits since the
+  snapshot (needs network).
 - `scripts/fetch_docs.py`: `--diff`, `--grep`, `--page` on the live docs source (needs git or GitHub access).
 - `scripts/lint_config.py zensical.toml`: reports mistakes the build accepts silently.
 - `scripts/find_icon.py rocket` or `--check lucide/rocket`: bundled icon names (needs `pip install zensical`).
@@ -57,11 +58,12 @@ Tools (Python standard library only):
 - `assets/zensical.full.toml`: commented starter config. `assets/docs-workflow.yml`: GitHub Pages workflow.
   `assets/gitlab-ci.yml`: GitLab Pages.
 
-## Facts that decide most answers (checked on 0.1.1)
+## Facts that decide most answers (checked on 0.1.8)
 
 - **Install and run:** `pip install zensical` in a virtual environment (Python 3.11+). `zensical new [DIR]`,
-  `zensical serve` (live reload, shows drafts), `zensical build --clean --strict` (writes `site/`).
-  `serve --strict` is unsupported. Run from the project root.
+  `zensical serve` (live reload, shows drafts; behind a reverse proxy add `--external-origin URL`),
+  `zensical build --clean --strict` (writes `site/`). `serve --strict` is unsupported. Run from the
+  project root.
 - **Config:** `zensical.toml` wins over `mkdocs.yml` (then `mkdocs.yaml`) when several exist. `site_name` is
   the only required setting. Put every setting under `[project]`: once that table exists, Zensical reads
   nothing outside it. `site_url` and `repo_url` must start with `https://` or the build fails.
@@ -74,11 +76,16 @@ Tools (Python standard library only):
   and tabs vanish), so copy the full list from `assets/zensical.full.toml` before adding to it.
 - **Theme:** `modern` (default) or `classic` (Material look). Icons are `lucide/rocket` in config and
   front matter, `:lucide-rocket:` in Markdown.
-- **Plugins:** Zensical re-implements a fixed list (33 are listed for 0.1.1; `search` is always on). **Any other plugin is
-  silently ignored, even with `--strict`.** `hooks` and `gen-files` are unsupported; `audio`, `video`,
-  `autoapi` and `nav-weight` must be configured as `mkdocs-audio` etc.
-- **`--strict`** fails on warnings (broken links and anchors, unknown keys, duplicate plugins). It does not
-  catch nav entries or CSS/JS/logo files that don't exist, unknown plugins or ignored plugin options.
+- **Plugins:** Zensical re-implements a fixed list (36 are listed for 0.1.8; `search` is on by default).
+  **Any other plugin is silently ignored, even with `--strict`.** `hooks` and `gen-files` are unsupported;
+  `audio`, `video`, `autoapi`, `nav-weight` and `jupyter` must be configured as `mkdocs-audio` etc.
+- **Plugins that need something outside Zensical:** `optimize` needs `pngquant` on `PATH` (the build
+  fails without it, even with no PNG of your own); `mkdocs-jupyter` needs `nbconvert` and `jupytext`;
+  `git-revision-date-localized` and `git-authors` need a git repository with full history (`fetch-depth: 0`
+  on CI, or the dates are wrong).
+- **`--strict`** fails on warnings (broken links and anchors, missing images since 0.1.6, unknown keys,
+  duplicate plugins). It does not catch nav entries or CSS/JS/logo files that don't exist, unknown
+  plugins or ignored plugin options.
 - `navigation.instant` and `llmstxt` need `site_url`. The default edit link assumes branch `master` on GitHub
   and GitLab: set `edit_uri` if yours is `main`.
 - Directives, Studio and Spark are early access: do not present them as available to everyone.

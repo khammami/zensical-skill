@@ -1,7 +1,7 @@
 # Migrating from MkDocs / Material for MkDocs
 
-Snapshot: Zensical 0.1.1 (2026-11-10). Official pages: `official-docs/compatibility/mkdocs/` (`migration.md`,
-`index.md`, `plugins.md`, `mike.md`). Behaviour below was tested on 0.1.1.
+Snapshot: Zensical 0.1.8 (2026-12-24). Official pages: `official-docs/compatibility/mkdocs/` (`migration.md`,
+`index.md`, `plugins.md`, `mike.md`). Behaviour below was tested on 0.1.8.
 
 ## Key promise: gradual and reversible
 
@@ -30,7 +30,8 @@ Moving to `zensical.toml` is optional; Studio will eventually automate it.
    switch is final).
 4. Verify **every plugin** is in the supported list (`plugins-extensions.md`): unsupported
    plugins are silently ignored, so the build "succeeds" while features vanish
-   (`git-revision-date-localized`, `gen-files`, custom plugins).
+   (`gen-files`, `git-committers`, custom plugins). Since 0.1.3 / 0.1.5 / 0.1.7 the git date, git
+   author and Jupyter plugins are native, so check the user's Zensical version.
 5. Switch local and CI commands; keep `requirements`/`pyproject.toml` explicit (there is no
    `get-deps`).
 
@@ -49,6 +50,7 @@ Moving to `zensical.toml` is optional; Studio will eventually automate it.
 | `mike` | needs the squidfunk fork (`pip install git+https://github.com/squidfunk/mike.git`) |
 | `mkdocs-material` package | not needed; `pymdown-extensions` is installed with Zensical |
 | `social`, `optimize`, `privacy`, `tags`, `blog`, … | native versions; check "Differences" per plugin |
+| `git-revision-date-localized`, `git-authors`, `mkdocs-jupyter` | native since 0.1.3 / 0.1.5 / 0.1.7. The git ones need a repository with full history; Jupyter needs `nbconvert` and `jupytext` |
 
 Material overrides: templates adapted for MiniJinja since **Material for MkDocs 9.6.18**; overrides
 based on that or newer generally work, older ones need a pass (replace Python calls with
@@ -69,7 +71,7 @@ See the table in `config.md`. Short list of traps when converting by hand:
 - Keep `site_url`; instant navigation/previews and `llmstxt` need it.
 - Add an explicit `edit_uri = "edit/main/docs/"` if the repo uses `main` (default is `master`).
 - `pymdownx.magiclink` `user`/`repo` may still point to `squidfunk/mkdocs-material`.
-- Features that are not documented in Zensical 0.1.1 (`search.share`, `search.suggest`) do
+- Features that are not documented in Zensical 0.1.8 (`search.share`, `search.suggest`) do
   nothing; remove them to avoid confusion.
 - Unknown top-level keys warn (error in `--strict`); known MkDocs-only keys such as `hooks`
   are listed as unsupported.
@@ -87,8 +89,8 @@ See the table in `config.md`. Short list of traps when converting by hand:
 
 ## Docs site tips from the field (user-reported, Zensical 0.0.7x; re-test on newer versions)
 
-- A page with front-matter `icon:` pointing to a non-existent icon **fails the build** (verified
-  again on 0.1.1); an inline `:material-nope:` just stays text.
+- A page with front-matter `icon:` pointing to a non-existent icon **fails the build** (tested
+  on 0.1.8); an inline `:material-nope:` just stays text.
 - `.nav.yml` files are only read when the `awesome-nav` plugin is enabled.
 - Unsupported plugin entries produce no warning, so grep the output for the feature (e.g. "last
   updated" dates) before shipping.

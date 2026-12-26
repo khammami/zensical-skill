@@ -1,6 +1,6 @@
 # Docs map: which official page answers what
 
-Bundled copy: `official-docs/<path>` (commit 06654e9, 2026-11-13). Live page: `https://zensical.org/docs/<path without .md>/`
+Bundled copy: `official-docs/<path>` (commit aeb6f1f, 2026-12-17). Live page: `https://zensical.org/docs/<path without .md>/`
 (for `x/index.md` drop `index`). With the `llmstxt` plugin the live site also serves a Markdown copy of each page
 at `<page URL>index.md` and an index at `https://zensical.org/docs/llms.txt` (URL pattern inferred from the docs' own
 config; not fetched in the snapshot, so treat a refusal as "not available" and use another source).
@@ -73,7 +73,7 @@ Search the bundled copy first: `grep -rn -i "keyword" official-docs | head`.
 | `usage/build.md` | Build | To build your documentation site, run zensical build. | https://zensical.org/docs/usage/build/ |
 | `usage/cli.md` | Usage | The general command line syntax for Zensical is: | https://zensical.org/docs/usage/cli/ |
 | `usage/new.md` | New project | You can create a new project from the command line using the zensical new command. Provide a path as an… | https://zensical.org/docs/usage/new/ |
-| `usage/preview.md` | Preview | You can start a local web server to preview your documentation site as you write. This allows you to view… | https://zensical.org/docs/usage/preview/ |
+| `usage/preview.md` | Preview | Local preview server with live reload, configuration options, and (since 0.1.3) reverse proxies with `--external-origin`. | https://zensical.org/docs/usage/preview/ |
 
 ## Compatibility (MkDocs, Markdown)
 
@@ -85,7 +85,7 @@ Search the bundled copy first: `grep -rn -i "keyword" official-docs | head`.
 | `compatibility/mkdocs/index.md` | MkDocs | Zensical is built by the team behind Material for MkDocs. Compatibility is a core priority. | https://zensical.org/docs/compatibility/mkdocs// |
 | `compatibility/mkdocs/migration.md` | Migrate from MkDocs | You do not need to change your configuration or replace your current workflow to adopt Zensical. Zensical… | https://zensical.org/docs/compatibility/mkdocs/migration/ |
 | `compatibility/mkdocs/mike.md` | Versioning with mike | If your MkDocs project already uses mike, you can keep its versioned deployment workflow while adopting… | https://zensical.org/docs/compatibility/mkdocs/mike/ |
-| `compatibility/mkdocs/plugins.md` | MkDocs plugins | Zensical provides native implementations of the MkDocs plugins listed below, meaning they continue to work… | https://zensical.org/docs/compatibility/mkdocs/plugins/ |
+| `compatibility/mkdocs/plugins.md` | MkDocs plugins | The supported-plugin list with per-plugin differences (incl. git-authors, git dates, Jupyter, several instances of one plugin). | https://zensical.org/docs/compatibility/mkdocs/plugins/ |
 
 ## Contributing guides
 

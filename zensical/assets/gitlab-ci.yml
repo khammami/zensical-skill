@@ -5,7 +5,10 @@ pages:
   stage: deploy
   image: python:latest
   script:
-    - pip install zensical               # pin for reproducible builds: "zensical==0.1.1"
+    # git-revision-date-localized and git-authors need the full history. GitLab clones shallowly by
+    # default; if the build warns about a "shallow repository", add this line before the build:
+    # - if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch --unshallow; fi
+    - pip install zensical               # pin for reproducible builds: "zensical==0.1.8"
     - zensical build --clean             # add --strict to fail on warnings
   pages:
     publish: site                        # GitLab's default folder is `public`; this overrides it

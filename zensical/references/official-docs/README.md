@@ -2,8 +2,8 @@
 
 - **Source:** https://github.com/zensical/docs, folder `docs/` on branch `master`. These are the
   Markdown pages behind https://zensical.org/docs/.
-- **Snapshot:** commit `06654e982806236452be00b189c2dd933c4f079b` (2026-11-13), written for
-  Zensical 0.1.1 (2026-11-10).
+- **Snapshot:** commit `aeb6f1ff5faea9ea135a4de18d9c3076569cf014` (2026-12-17), for Zensical 0.1.8
+  (2026-12-24).
 - **Licence:** MIT, Copyright Zensical LLC (`LICENSE-docs-mirror.md`).
 - **Content:** the 57 Markdown pages, copied unmodified. Images, icons and CSS are not included, so
   image links and a few `![alt]` references point at files that are absent here. That is expected.

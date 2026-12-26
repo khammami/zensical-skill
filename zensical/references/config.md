@@ -1,7 +1,7 @@
 # Configuration reference (`zensical.toml`)
 
-Snapshot: Zensical 0.1.1 (2026-11-10). Evidence tags: **[tested]** reproduced with `zensical
-build`/`serve` on 0.1.1, **[docs]** stated by the official pages, **[source]** read from the 0.1.1
+Snapshot: Zensical 0.1.8 (2026-12-24). Evidence tags: **[tested]** reproduced with `zensical
+build`/`serve` on 0.1.8, **[docs]** stated by the official pages, **[source]** read from the 0.1.8
 package and not run. A statement without a tag follows the docs: confirm it with
 `scripts/lint_config.py` or a build before relying on it. Official pages: `setup/basics.md`,
 `create-your-site.md`, `setup/validation.md`, `usage/*.md` (offline copies in
@@ -14,7 +14,7 @@ package and not run. A statement without a tag follows the docs: confirm it with
   decides the parser (`.toml` = Zensical TOML, anything else = MkDocs YAML).
 - In TOML, put every setting under `[project]`. Sub-tables are `[project.theme]`,
   `[project.extra]`, `[project.plugins.<name>]`, `[project.markdown_extensions]`,
-  `[project.validation]`. Bare top-level keys without a `[project]` header also work in 0.1.1, but
+  `[project.validation]`. Bare top-level keys without a `[project]` header also work in 0.1.8, but
   once a `[project]` table exists nothing outside it is read [source, tested]. `plugins` and
   `markdown_extensions` accept a table or a list.
 - `mkdocs.yml` keeps working unchanged (including `!ENV` and the
@@ -69,7 +69,7 @@ pymdownx.superfences = {}
 | `site_url` | str | Must include a scheme and host (`https://example.com/docs/`), else the build fails with `site_url must include a scheme and host`; a trailing `/` is added [tested]. Set it unless you build for offline use. Instant navigation, instant previews, custom error pages and `llmstxt` need it (`llmstxt` errors without it; instant navigation silently does nothing without it, tested). |
 | `site_description`, `site_author` | str | `site_description` is the fallback `<meta name="description">` for pages without a front-matter `description`. |
 | `copyright` | str | Footer text; HTML such as `&copy;` is allowed. |
-| `docs_dir` | str, `docs` | Relative to the config file, inside the project, must exist. `.` is documented as unsupported (temporary limitation): 0.1.1 still builds it, but the whole project folder becomes docs and `zensical.toml` plus every other file is copied into `site/` [tested]. Use a sub-folder. |
+| `docs_dir` | str, `docs` | Relative to the config file, inside the project, must exist. `.` is documented as unsupported (temporary limitation): 0.1.8 still builds it, but the whole project folder becomes docs and `zensical.toml` plus every other file is copied into `site/` [tested]. Use a sub-folder. |
 | `site_dir` | str, `site` | Relative to the config file, inside the project. `site_dir` and `docs_dir` must differ and must not contain each other. |
 | `use_directory_urls` | bool, `true` | `false` writes `page.html` instead of `page/index.html`; set to `false` automatically for offline builds. |
 | `dev_addr` | str, `localhost:8000` | Preview server only. |
@@ -82,7 +82,7 @@ pymdownx.superfences = {}
 | `draft_docs` | multi-line string | Pages (and assets) left out of `build` but served by `serve` with a draft notice. Drafts never appear in the auto-generated nav, even in preview; open them by URL or list them in an explicit `nav`. |
 | `not_in_nav` | multi-line string | Page is still built and kept in search and the sitemap, but omitted from the auto-generated nav (an explicit `nav` can still list it; `awesome-nav` ignores this setting). |
 | `watch` | array | Extra files/dirs `serve` watches (a change triggers a full rebuild). Already watched: `docs_dir`, theme files, snippets `base_path`/`auto_append`, macros and mkdocstrings paths. Symlinks are followed only inside watched directories. |
-| `repo_url`, `repo_name`, `edit_uri`, `edit_uri_template` | str | `repo_url` needs a scheme and host like `site_url` [tested]. `content.action.edit` / `content.action.view` use them. **Default `edit_uri` is `edit/master/<docs_dir>` on GitHub/GitLab (`src/default/…` on Bitbucket)**: on a `main` branch set `edit_uri = "edit/main/docs/"` (read from the 0.1.1 source, not build-tested). |
+| `repo_url`, `repo_name`, `edit_uri`, `edit_uri_template` | str | `repo_url` needs a scheme and host like `site_url` [tested]. `content.action.edit` / `content.action.view` use them. **Default `edit_uri` is `edit/master/<docs_dir>` on GitHub/GitLab (`src/default/…` on Bitbucket)**: on a `main` branch set `edit_uri = "edit/main/docs/"` [tested]. |
 | `validation` | table or `false` | See "Validation". |
 | `hooks` | — | **Not supported** (MkDocs only). |
 | `remote_branch`, `remote_name` | str | Accepted for compatibility; `gh-deploy` does not exist in Zensical. |
@@ -151,11 +151,12 @@ nav = [
 ]
 ```
 
-- Titles come from, in order: the nav entry, front matter `title`, the first `# H1`
-  (verified on 0.1.1 for the nav entry; keep an H1 anyway). The docs list a limitation
-  ("without H1 the file name becomes the h1"); on 0.1.1 the nav title was used.
+- Titles come from, in order: the nav entry, front matter `title`, the first `# H1`. Keep an H1
+  anyway. The docs list a limitation ("without H1 the file name becomes the h1"), but 0.1.8 used the
+  nav title for the `<h1>` and `<title>` [tested]; a page with neither gets its capitalised file name.
 - Keep `nav` entries and files in sync: a nav entry whose file does not exist is **not reported**, not even
-  with `--strict`, and the navigation shows a dead link [tested 0.1.1]. `scripts/lint_config.py` checks it.
+  with `--strict`, and the navigation shows a dead link [tested]. Since 0.1.6 a leading `./` and doubled
+  slashes resolve; `..`, `?query` and `#fragment` do not [tested]. `scripts/lint_config.py` checks all of it.
 - Plugins `awesome-nav` (`.nav.yml`), `literate-nav` and `nav-weight` can drive the nav instead.
 
 ## Markdown extensions in TOML
@@ -183,7 +184,7 @@ pymdownx.tabbed.slugify.kwds.case = "lower"
   setting and Zensical enables the same list `zensical new` writes (abbr, admonition, attr_list,
   def_list, footnotes, md_in_html, toc.permalink, and pymdownx arithmatex, betterem, caret, details,
   emoji, highlight, inlinehilite, keys, magiclink, mark, smartsymbols, superfences with mermaid,
-  tabbed, tasklist, tilde). Tested on 0.1.1: with only `abbr = {}` listed, admonitions and tabs
+  tabbed, tasklist, tilde). Tested on 0.1.8: with only `abbr = {}` listed, admonitions and tabs
   stop rendering and show as plain text. To add one extension, start from the full list in
   `assets/zensical.full.toml` [tested, source].
 - Zensical's own: `zensical.extensions.preview` (instant previews, see `theme.md`),
@@ -206,11 +207,14 @@ minify_html = true
 "guide.md#config" = "reference/config.md"
 ```
 
-- **Unknown or unsupported plugins are silently ignored**, even with `--strict` (verified with
-  `gen-files`, `git-revision-date-localized`, made-up names). Check
-  `plugins-extensions.md` before promising an effect.
+- **Unknown or unsupported plugins are silently ignored**, even with `--strict` (tested with made-up
+  names; the docs say the same for `gen-files`). Check `plugins-extensions.md` before promising an
+  effect.
 - Natively implemented plugins validate options strictly (`unknown meta-descriptions option:
-  enable_check` is a build error). The same plugin listed twice is a warning.
+  enable_check` is a build error). The same plugin listed twice is a warning, except `blog`,
+  `optimize`, `social`, `privacy`, `tags` and `rss`, which may repeat when `plugins` is written as an
+  array (`[[project.plugins]]`, or `plugins = [ { blog = {…} }, … ]`); then every plugin goes in the
+  array [tested, docs].
 - The `material/` prefix (`material/search`) is accepted and stripped.
 
 ## YAML → TOML translation
@@ -248,12 +252,13 @@ every issue, then stops with `Aborted because --strict flag is set` and exit cod
 (verified). Warnings carry file, line and column. Escape a literal bracket with `\[` so it
 is not read as a link (verified: no warning).
 
-## CLI (0.1.1)
+## CLI (0.1.8)
 
 ```text
 zensical new [DIRECTORY]                          # scaffold; never overwrites; errors if zensical.toml exists
 zensical build [-f FILE] [-c|--clean] [-s|--strict]   # --clean clears the cache
-zensical serve [-f FILE] [-a|--dev-addr IP:PORT] [-o|--open]   # --strict is accepted but "currently unsupported"
+zensical serve [-f FILE] [-a|--dev-addr IP:PORT] [-o|--open] [--external-origin URL]...
+                                                  # --strict is accepted but "currently unsupported"
 zensical --version
 ```
 

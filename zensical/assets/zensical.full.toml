@@ -1,5 +1,5 @@
 # =====================================================================================
-# zensical.toml: commented starter for Zensical (checked on 0.1.1, November 2026)
+# zensical.toml: commented starter for Zensical (checked on 0.1.8, December 2026)
 #
 # Lines WITHOUT "#~" are the official `zensical new` scaffold, plus comments.
 # Lines starting with "#~" are optional: delete the "#~ " to switch them on, but first
@@ -138,6 +138,8 @@ toggle.name = "Switch to system preference"
 # llms.txt index plus Markdown copies of pages (needs site_url).
 #~ [project.plugins.llmstxt.sections]
 #~ Docs = ["*.md"]
+# Not listed because they need a git repository: git-revision-date-localized and git-authors
+# (CI must fetch the full history), and mkdocs-jupyter (needs nbconvert and jupytext installed).
 
 [project.markdown_extensions]
 abbr = {}
