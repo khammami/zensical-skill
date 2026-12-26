@@ -1,6 +1,7 @@
 # Zensical Studio, Spark and Directives (the non-PyPI parts)
 
-Snapshot: 2026-11-14 (Zensical 0.1.1; docs commit 06654e9). Sources: `official-docs/authoring/directives.md`,
+Snapshot: 2026-12-26 (Zensical 0.1.8; docs commit aeb6f1f, whose Studio/Spark/Directives pages are
+unchanged since the first snapshot). Sources: `official-docs/authoring/directives.md`,
 `create-your-site.md`, `setup/validation.md`, `setup/redirects.md`, `compatibility/mkdocs/migration.md`;
 release v0.1.0 notes and issue #948 on GitHub (`github.com/zensical/zensical`); live pages
 `https://zensical.org/studio/`, `https://zensical.org/spark/`, `https://zensical.org/upcoming-changes`
@@ -63,8 +64,10 @@ defaults. Studio is not required to build.)
 
 The membership programme around Zensical (migration planning, ongoing support, collaboration,
 early access to features such as Directives). Per the 0.1.0 release notes and issue #948, Spark
-Community opened to individuals on 2026-11-05, and Studio left beta the same day. For current
-terms point the user to `https://zensical.org/spark/` rather than quoting prices.
+Community opened to individuals on 2026-11-05, and Studio left beta the same day. Since 2026-11-23
+the docs site banner advertises a 14-day Studio Pro trial (`https://zensical.org/studio/trial/`).
+For current terms point the user to `https://zensical.org/spark/` and the Studio pages rather than
+quoting prices.
 
 ## Directives (early access via Spark)
 

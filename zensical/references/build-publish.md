@@ -1,6 +1,6 @@
 # Install, build, preview, publish, upgrade
 
-Snapshot: Zensical 0.1.1 (2026-11-10). Official pages: `official-docs/get-started.md`,
+Snapshot: Zensical 0.1.8 (2026-12-24). Official pages: `official-docs/get-started.md`,
 `create-your-site.md`, `usage/*.md`, `publish-your-site.md`, `upgrade.md`,
 `setup/offline.md`, `browser-support.md`, `guides/*.md`.
 
@@ -17,7 +17,8 @@ zensical --version
 
 `uv`: `uv init && uv add --dev zensical && uv run zensical …` (always `uv run` or an activated
 venv). **uv's symlink link-mode is not supported.** Docker: the official `zensical/zensical`
-image is for previews/builds only, not for hosting. conda-forge exists but is community
+image is for previews/builds only, not for hosting; since 0.1.6 it ships `git` and `pngquant`
+for the git plugins and `optimize` (its Dockerfile). conda-forge exists but is community
 supported (no upstream support). Third-party installs: only PyPI is official.
 
 ## Create and run
@@ -32,6 +33,11 @@ zensical build --clean --strict   # writes ./site
 - `zensical new` never overwrites; it fails if `zensical.toml` exists. In an existing repo
   copy `zensical.toml`/workflow by hand.
 - `serve` is a preview server only. Production: nginx/Apache/static hosting of `site/`.
+- Behind a reverse proxy (dev container, Traefik, nginx), allow the public address:
+  `zensical serve --external-origin https://docs.example.com` (since 0.1.3; repeatable, no path).
+  Add `--dev-addr 0.0.0.0:8000` when the proxy runs on another machine or container. The proxy
+  must forward `Host`, WebSocket `Origin` and upgrades; a path prefix comes from `site_url`. The
+  flag is not authentication (`usage/preview.md`).
 - `build --clean` clears the cache; recommended after upgrades or odd output ("stale build
   state" bugs are being fixed, per the docs). Do not rely on CI caches for now.
 - `--strict` (or `strict = true`): all warnings become errors after listing everything (exit 1).
@@ -65,6 +71,8 @@ jobs:
     steps:
       - uses: actions/configure-pages@v6
       - uses: actions/checkout@v7
+        # with:                 # git-revision-date-localized / git-authors: full history
+        #   fetch-depth: 0      # (a depth-1 clone shows wrong dates, and fails --strict)
       - uses: actions/setup-python@v6
         with:
           python-version: 3.x
@@ -77,9 +85,10 @@ jobs:
         id: deployment
 ```
 
-Action versions are the ones in the 0.1.1 scaffold; check the scaffold or the docs for newer
-ones. Pin Zensical for reproducible builds (`pip install "zensical==0.1.1"`) and add `--strict`
-once the site builds clean. Site appears at `https://<user>.github.io/<repo>/`; set `site_url`
+Action versions are the ones in the 0.1.8 scaffold; check the scaffold or the docs for newer
+ones. Pin Zensical for reproducible builds (`pip install "zensical==0.1.8"`) and add `--strict`
+once the site builds clean. With `optimize`, install `pngquant` in the job; with `mkdocs-jupyter`,
+install `nbconvert` and `jupytext` too. Site appears at `https://<user>.github.io/<repo>/`; set `site_url`
 to that (with trailing slash).
 
 ### GitLab Pages
@@ -97,6 +106,9 @@ pages:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 ```
 
+GitLab clones shallowly by default: with the git plugins, run
+`git fetch --unshallow` before the build when the repository is shallow (see
+`assets/gitlab-ci.yml`), or raise the clone depth in the project's CI settings.
 Untick "Use unique domain" in Pages settings for a stable URL; set Pages visibility if public.
 Published at `<user>.gitlab.io/<repo>`. (Community guides exist for Azure Static Web Apps,
 Read the Docs, Codeberg Pages; see `publish-your-site.md`.)

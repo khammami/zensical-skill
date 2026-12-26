@@ -1,8 +1,9 @@
 # Authoring pages (Markdown, front matter, rich blocks)
 
-Snapshot: Zensical 0.1.1 (2026-11-10). Pages in `official-docs/authoring/*.md` and
-`official-docs/compatibility/markdown/*.md`. Every snippet below was part of a project built
-with `zensical build --strict` on 0.1.1 unless marked "docs only".
+Snapshot: Zensical 0.1.8 (2026-12-24). Pages in `official-docs/authoring/*.md` and
+`official-docs/compatibility/markdown/*.md`. The Markdown and front-matter snippets below were built
+together with `zensical build --strict` on 0.1.8 (with `assets/zensical.full.toml` and all its
+optional lines on), unless marked "docs only".
 
 Zensical renders Markdown with **Python Markdown + Python Markdown Extensions** (the same
 engine as MkDocs/Material). A CommonMark engine is planned, with migration paths.
@@ -20,7 +21,7 @@ engine as MkDocs/Material). A CommonMark engine is planned, with migration paths
   (behaviour undefined).
 - Page title priority: `nav` entry, front-matter `title`, first `# H1`, file name. **Always
   write an H1.** (Docs warn that a page in `nav` without `# H1` gets the *file name* as `h1`;
-  0.1.1 used the nav title in a test, but do not rely on it.)
+  0.1.8 used the nav title in a test, but do not rely on it.)
 - A literal `[text](x)` that must not be a link: escape the bracket, `\[text](x)`.
 - Numbered steps interrupted by a column-0 code block restart at 1 in Python Markdown; indent
   the code block by four spaces to keep it inside the step.

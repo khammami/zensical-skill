@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Static checks for a zensical.toml: mistakes Zensical accepts silently or reports poorly.
 
-Every rule was observed on Zensical 0.1.1 (evidence in references/pitfalls.md). Examples: keys that
+Every rule was observed on Zensical 0.1.8 (evidence in references/pitfalls.md, tests/behaviour). Examples: keys that
 fell into a [project.theme] table, array-valued exclude_docs, unknown or renamed plugins, plugin
 options that are ignored, nav/CSS/JS/logo files that do not exist (the build still says "No issues
 found"), navigation.instant without site_url, icon names that do not exist (the build fails).
 
 The plugin table is read as TEXT from the installed `zensical/config.py` (never imported), so it
-follows the version you actually build with; without zensical installed it uses the bundled 0.1.1
+follows the version you actually build with; without zensical installed it uses the bundled 0.1.8
 snapshot below. This does not replace `zensical build --strict`; it covers what that build ignores.
 
 Usage:  python3 lint_config.py [zensical.toml] [--strict] [--no-icons]
@@ -21,6 +21,7 @@ import ast
 import fnmatch
 import importlib.util
 import re
+import shutil
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -34,9 +35,9 @@ except ModuleNotFoundError:  # pragma: no cover
         print("Need Python 3.11+ (tomllib) or `pip install tomli`.", file=sys.stderr)
         sys.exit(2)
 
-SNAPSHOT_VERSION = "0.1.1"
+SNAPSHOT_VERSION = "0.1.8"
 
-# ---- facts from zensical 0.1.1: zensical/config.py ("known", string/list/bool settings) -----------
+# ---- facts from zensical 0.1.8: zensical/config.py ("known", string/list/bool settings) -----------
 STR_KEYS = {"site_name", "site_url", "site_description", "site_author", "docs_dir", "site_dir", "dev_addr",
             "copyright", "repo_url", "repo_name", "edit_uri", "edit_uri_template", "remote_branch",
             "remote_name", "exclude_docs", "draft_docs", "not_in_nav"}
@@ -55,7 +56,7 @@ EXTRA_BANNED = PROJECT_KEYS - {"theme", "extra", "copyright", "validation"}   # 
 PLUGIN_OPTION_BANNED = STRONG_KEYS - {"theme"}
 
 # ---- plugin table: canonical plugin name -> options Zensical accepts but IGNORES -----------------------
-# Snapshot of `_PLUGIN_UNSUPPORTED_OPTIONS` in zensical 0.1.1. Its keys are the plugins Zensical implements.
+# Snapshot of `_PLUGIN_UNSUPPORTED_OPTIONS` in zensical 0.1.8. Its keys are the plugins Zensical implements.
 SNAPSHOT_PLUGINS = {
     "api-autonav": (),
     "autorefs": (),
@@ -64,16 +65,18 @@ SNAPSHOT_PLUGINS = {
     "callouts": ("aliases", "breakless_lists", "title_from_first_bold",),
     "exclude": (),
     "gh-admonitions": (),
+    "git-authors": (),
+    "git-revision-date-localized": (),
     "glightbox": (
-        "touchNavigation", "loop", "effect", "slide_effect", "zoomable", "draggable",
-        "background", "shadow"
+        "touchNavigation", "loop", "effect", "slide_effect", "zoomable", "draggable", "background",
+        "shadow",
     ),
     "include-markdown": (
-        "trailing_newlines", "comments", "rewrite_relative_urls", "heading_offset", "order",
-        "start", "end", "exclude", "cache", "cache_dir", "recursive"
+        "trailing_newlines", "comments", "rewrite_relative_urls", "heading_offset", "order", "start",
+        "end", "exclude", "cache", "cache_dir", "recursive",
     ),
     "literate-nav": (),
-    "llmstxt": ("preprocess",),
+    "llmstxt": (),
     "macros": (),
     "markdown-exec": (),
     "markdownextradata": (),
@@ -83,6 +86,7 @@ SNAPSHOT_PLUGINS = {
     "minify": (),
     "mkdocs-audio": (),
     "mkdocs-autoapi": (),
+    "mkdocs-jupyter": (),
     "mkdocs-nav-weight": (),
     "mkdocs-video": (),
     "mkdocstrings": ("watch",),
@@ -92,18 +96,17 @@ SNAPSHOT_PLUGINS = {
     "redirects": (),
     "rss": (),
     "search": (
-        "fields", "indexing", "jieba_dict", "jieba_dict_user", "lang", "min_search_length",
-        "pipeline", "prebuild_index"
+        "fields", "indexing", "jieba_dict", "jieba_dict_user", "lang", "min_search_length", "pipeline",
+        "prebuild_index",
     ),
     "social": (),
     "table-reader": (),
     "tags": (
-        "tags_compare", "tags_compare_reverse", "tags_pages_compare",
-        "tags_pages_compare_reverse", "tags_file", "tags_extra_files", "export", "export_file",
-        "export_only"
+        "tags_compare", "tags_compare_reverse", "tags_pages_compare", "tags_pages_compare_reverse",
+        "tags_file", "tags_extra_files", "export", "export_file", "export_only",
     ),
 }
-# Extensions Zensical enables when `markdown_extensions` is omitted (DEFAULT_MARKDOWN_EXTENSIONS, 0.1.1).
+# Extensions Zensical enables when `markdown_extensions` is omitted (DEFAULT_MARKDOWN_EXTENSIONS, 0.1.8).
 # Writing any markdown_extensions table or list REPLACES this set (toc, tables, superfences stay on).
 SNAPSHOT_DEFAULT_EXTENSIONS = (
     "abbr", "admonition", "attr_list", "def_list", "footnotes", "md_in_html", "toc", "pymdownx.arithmatex",
@@ -112,13 +115,11 @@ SNAPSHOT_DEFAULT_EXTENSIONS = (
     "pymdownx.superfences", "pymdownx.tabbed", "pymdownx.tasklist", "pymdownx.tilde")
 DOCS_ONLY_PLUGINS = {"section-index"}  # listed as supported in the docs, native, entry itself is ignored
 RENAMED_PLUGINS = {"audio": "mkdocs-audio", "video": "mkdocs-video", "autoapi": "mkdocs-autoapi",
-                   "nav-weight": "mkdocs-nav-weight"}  # docs: "must be configured as mkdocs-..."
+                   "nav-weight": "mkdocs-nav-weight", "jupyter": "mkdocs-jupyter"}  # docs: "must be configured as mkdocs-..."
 NOT_SUPPORTED_PLUGINS = {
     "gen-files": "listed as unsupported in the docs; generate the files in CI, or use autoapi/api-autonav",
     "open-in-new-tab": "listed as unsupported in the docs; copy its JavaScript into extra_javascript",
-    "git-revision-date-localized": "only planned (docs roadmap): no git dates in 0.1.1",
-    "git-authors": "only planned (docs roadmap)",
-    "git-committers": "only planned (docs roadmap)",
+    "git-committers": "only planned (docs roadmap); git-authors and git-revision-date-localized exist since 0.1.5 / 0.1.3",
 }
 MULTI_INSTANCE = {"tags", "blog", "social", "privacy", "optimize", "rss"}  # duplicates are not diagnosed for these
 META_DESC_OPTIONS = {"enabled", "export_csv", "quiet", "enable_checks", "min_length", "max_length", "trim",
@@ -225,6 +226,38 @@ def nav_pages(nav, out=None):
         for v in nav.values():
             nav_pages(v, out)
     return out
+
+
+def version_tuple(v: str | None):
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)", v or "")
+    return tuple(map(int, m.groups())) if m else None
+
+
+def nav_normalise(p: str) -> str:
+    """Zensical 0.1.6+ drops './' and repeated separators in nav paths, nothing else."""
+    if p.startswith("/"):
+        return p
+    return "/".join(s for s in p.split("/") if s not in ("", "."))
+
+
+def git_dir(root: Path):
+    """The .git directory at or above `root` (following a `gitdir:` file), or None."""
+    for d in (root, *root.parents):
+        entry = d / ".git"
+        if entry.is_dir():
+            return entry
+        if entry.is_file():
+            m = re.match(r"gitdir:\s*(.+)", entry.read_text(encoding="utf-8", errors="replace"))
+            return (d / m.group(1).strip()).resolve() if m else entry
+    return None
+
+
+GIT_FALLBACK = {"git-revision-date-localized": "fallback_to_build_date", "git-authors": "fallback_to_empty"}
+
+
+def missing_modules(*names: str) -> list:
+    """Modules that cannot be found by this Python (only meaningful when zensical runs in it too)."""
+    return [n for n in names if importlib.util.find_spec(n) is None]
 
 
 def is_url(s: str) -> bool:
@@ -410,7 +443,7 @@ def check(cfg_path: Path, args) -> str:
             else:
                 docs_dir = d
                 if d == root:
-                    add("WARN", "docs_dir", "'.' is documented as unsupported (temporary limitation). 0.1.1 builds it but treats the "
+                    add("WARN", "docs_dir", "'.' is documented as unsupported (temporary limitation). 0.1.8 builds it but treats the "
                                             "whole project folder as docs: zensical.toml and every other file are copied into site/. "
                                             "Use a sub-folder such as docs/.")
     if isinstance(site_rel, str):
@@ -453,12 +486,20 @@ def check(cfg_path: Path, args) -> str:
     nav = cfg.get("nav")
     in_nav: set[str] = set()
     if isinstance(nav, list):
+        old_nav = (version_tuple(version) or (9, 9, 9)) < (0, 1, 6)
         for p in nav_pages(nav):
             if not isinstance(p, str) or is_url(p):
                 continue
-            in_nav.add(p.lstrip("/"))
-            if docs and not (docs / p).is_file():
-                add("WARN", "nav", f"{p!r} does not exist in {docs_label}/. Zensical 0.1.1 builds without any warning, even with "
+            norm = nav_normalise(p)
+            in_nav.add(norm.lstrip("/"))
+            if re.search(r"(^|/)\.\.(/|$)", p) or "?" in p or "#" in p:
+                add("WARN", "nav", f"{p!r}: '..', '?query' and '#fragment' are not resolved in nav paths, so the entry is a "
+                                   f"dead link. Use the plain path from docs_dir, e.g. 'guide/page.md'")
+            elif norm != p and old_nav:
+                add("WARN", "nav", f"{p!r}: Zensical {version} does not normalise './' or '//' in nav paths (0.1.6+ does), "
+                                   f"so the entry is a dead link")
+            elif docs and not (docs / norm).is_file():
+                add("WARN", "nav", f"{p!r} does not exist in {docs_label}/. Zensical builds without any warning, even with "
                                    f"--strict, and renders a dead link in the navigation")
 
     # ---- extra_css / extra_javascript / logo / favicon: missing files are silent
@@ -481,6 +522,11 @@ def check(cfg_path: Path, args) -> str:
         add("ERROR", "theme.custom_dir", f"Custom theme directory does not exist: {custom} (build error)")
 
     # ---- plugins
+    if isinstance(plugins_raw, list):
+        bad = [e for e in plugins_raw if not (isinstance(e, str) or (isinstance(e, dict) and len(e) == 1))]
+        if bad:
+            add("ERROR", "plugins", "plugin entries must be names or single-entry mappings (build error). Mixing [[project.plugins]] "
+                                    "with [project.plugins.NAME] tables causes this: put every plugin into the array")
     seen: dict[str, str] = {}
     for raw, opts in plugin_pairs(plugins_raw):
         if not isinstance(raw, str):
@@ -514,8 +560,35 @@ def check(cfg_path: Path, args) -> str:
             add("ERROR", where, "needs site_url (docs)")
         if canon == "social" and not site_url:
             add("INFO", where, "set site_url so the social cards and Open Graph tags link to absolute URLs (docs)")
+        o = opts if isinstance(opts, dict) else {}
+        if o.get("enabled") is False:
+            continue
         if canon == "optimize":
-            add("INFO", where, "PNG optimisation needs `pngquant` on PATH; nothing is optimised during `serve` (docs)")
+            if o.get("optimize_png") is not False and shutil.which("pngquant") is None:
+                add("WARN", where, "pngquant is not on PATH here: the build fails ('PNG optimization requires pngquant'), even "
+                                   "with no PNG of your own (the theme favicon is one). Install it or set optimize_png = false")
+            else:
+                add("INFO", where, "PNG optimisation needs pngquant on PATH wherever you build (CI image too)")
+        if canon == "llmstxt" and (version_tuple(version) or (9, 9, 9)) >= (0, 1, 2):
+            script = o.get("preprocess")
+            if isinstance(script, str) and script and not (root / script).is_file():
+                add("ERROR", f"{where}.preprocess", f"script not found: {script} (build error; relative to the config file)")
+        if canon == "mkdocs-jupyter":
+            add("WARN" if live_table is not None and missing_modules("nbconvert", "jupytext") else "INFO", where,
+                'the build needs nbconvert and jupytext: pip install "nbconvert>=7.2.9,<8" "jupytext>=1.13.8,<2" '
+                "(ipykernel only to execute notebooks)")
+        if canon == "mkdocstrings" and live_table is not None and missing_modules("mkdocstrings"):
+            add("WARN", where, "mkdocstrings is not installed here, and the build fails without it: pip install it with its handler")
+        if canon in GIT_FALLBACK:
+            repo, fallback = git_dir(root), GIT_FALLBACK[canon]
+            if repo is None and o.get(fallback) is not True:
+                add("WARN", where, f"no git repository at or above the config folder: the build fails ('not a git repository') "
+                                   f"unless {fallback} = true")
+            elif repo is not None and (repo / "shallow").is_file():
+                add("WARN", where, "this checkout is shallow: dates and authors will be wrong (a warning, an error with "
+                                   "--strict). Run `git fetch --unshallow`")
+            elif repo is not None:
+                add("INFO", where, "needs the full history: on CI check out with fetch-depth: 0 (GitHub Actions)")
 
     # ---- theme
     feats = theme.get("features", [])

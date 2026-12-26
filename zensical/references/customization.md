@@ -1,6 +1,6 @@
 # Customization: CSS, JavaScript, template overrides, packaged themes
 
-Snapshot: Zensical 0.1.1 (2026-11-10). Official page: `official-docs/customization.md`
+Snapshot: Zensical 0.1.8 (2026-12-24). Official page: `official-docs/customization.md`
 (related: `setup/colors.md`, `setup/fonts.md`, `setup/header.md`). `extra_css` /
 `extra_javascript` placement in the TOML was build-tested; template overrides, MiniJinja and
 packaged themes are documented behaviour (not re-run).
