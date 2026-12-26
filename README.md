@@ -1,45 +1,87 @@
-# Zensical skill for Claude (claude.ai)
+# Zensical skill for Claude
 
-A Claude skill that answers Zensical questions from the official docs and checks for a newer release before it answers. Built 2026-11-15 because this project's docs site runs on Zensical. File: `zensical-skill.zip`.
+Helps Claude answer questions about [Zensical](https://zensical.org/), the static site generator from the team behind Material for MkDocs: setup, `zensical.toml`, theme, Markdown, plugins, migration from MkDocs, build and publishing.
+
+It bundles a copy of the official docs and notes on how real builds behave, and it checks for a newer release before it answers anything that depends on a version.
+
+This is an unofficial project. It is not affiliated with or endorsed by Zensical or Anthropic.
+
+**Snapshot:** Zensical 0.1.8 (2026-12-24), official docs at commit `aeb6f1f` (2026-12-17).
 
 ## Install
 
-1. In claude.ai, turn on "Code execution and file creation" (Settings > Capabilities). Skills need it.
-2. Customize > Skills: upload `zensical-skill.zip`, then switch the skill on.
-3. Test with "What's new in Zensical?".
+### Claude Code
 
-Skills are available on the Free, Pro, Max, Team and Enterprise plans. On Team and Enterprise an owner can turn off member uploads.
+In a session, on Claude Code 2.1.275 or later:
 
-## Contents (78 files, about 570 KB unzipped, 208 KB zipped)
+```text
+/plugin install zensical --marketplace khammami/zensical-skill
+```
 
-- `SKILL.md` (120 lines): Step 0 freshness check, a routing table, the facts that decide most answers, workflows and answering rules. The description is 196 characters (limit 200).
-- `references/`: 11 notes: config, theme, authoring, plugins and extensions, MkDocs migration, build and publish, customization, Studio/Spark/Directives, pitfalls, what's new, docs map.
-- `references/official-docs/`: unmodified copy of the 57 pages of github.com/zensical/docs at commit `06654e9` (MIT, Copyright Zensical LLC).
-- `scripts/` (Python standard library only): `check_latest.py`, `fetch_docs.py`, `lint_config.py`, `find_icon.py`.
-- `assets/`: commented starter `zensical.full.toml`, a GitHub Pages workflow, a GitLab CI file.
+On older versions:
 
-## Freshness
+```text
+/plugin marketplace add khammami/zensical-skill
+/plugin install zensical@zensical-skills
+```
 
-Bundled snapshot: Zensical 0.1.1 (2026-11-10), docs commit `06654e9` (2026-11-13). Zensical is a 0.1.x beta with a release every few days, so the snapshot ages quickly.
+### Claude on the web and desktop
 
-Before a version-dependent answer the skill runs `python3 scripts/check_latest.py --no-notes`: exit 0 = snapshot is current, 10 = newer release or docs, 20/21 = network blocked or only partly reachable. On 10 it runs `fetch_docs.py --diff --show` (or `--grep` / `--page`) against the live docs repo and answers from the fresh text. On 20/21 it falls back to web fetch/search, or to the snapshot with a warning.
+1. In **Settings > Capabilities**, turn on code execution and file creation. The skill runs Python scripts, so it needs it.
+2. Get this repository (`git clone`, or **Code > Download ZIP** on GitHub), then zip the `zensical` folder itself:
 
-## Refresh the bundle
+   ```bash
+   zip -r zensical.zip zensical -x '*/__pycache__/*'
+   ```
 
-Attach the current `zensical-skill.zip` to a new session and ask Claude to update the skill to the latest Zensical release. The work: re-mirror `docs/`, bump the snapshot constants in `scripts/check_latest.py` and `SKILL.md`, re-run the linter and a strict build on the starter config, validate with the skill-creator `quick_validate.py`, package with its `package_skill.py`, upload.
+3. Open the **Plugins** page (claude.ai/plugins), choose **Add > Upload plugin**, pick the zip and turn the skill on. If your account has **Customize > Skills** instead, use **Upload skill** there.
+4. Ask: "What's new in Zensical?"
 
-Keep the `description` line in `SKILL.md` free of `: ` (colon plus space). An unquoted colon there broke the YAML header in the first build and the validator rejected it.
+Anthropic's guide: [Create custom skills](https://claude.com/docs/skills/how-to). On Team and Enterprise plans, an owner controls whether members can upload.
+
+## What is inside
+
+| Path | Contents |
+|---|---|
+| `zensical/SKILL.md` | What Claude reads first: the freshness check, a routing table, the facts that decide most answers and the workflows |
+| `zensical/references/` | 11 notes on configuration, theme, authoring, plugins, MkDocs migration, build and publishing, customization, Studio and Spark, pitfalls, what's new and a docs map |
+| `zensical/references/official-docs/` | A copy of the 57 pages of [zensical/docs](https://github.com/zensical/docs) |
+| `zensical/scripts/` | `check_latest.py`, `fetch_docs.py`, `lint_config.py`, `find_icon.py` (Python standard library only) |
+| `zensical/assets/` | A commented starter `zensical.toml`, a GitHub Pages workflow and a GitLab CI file |
+| `tests/behaviour/` | Maintainer checks that build small projects and compare the result with what the skill says ([details](tests/behaviour/README.md)) |
+| `.claude-plugin/` | The Claude Code marketplace manifest |
+
+The scripts also work without Claude. This one reports settings in your project that Zensical ignores without saying so:
+
+```bash
+python3 zensical/scripts/lint_config.py path/to/zensical.toml
+```
+
+It needs Python 3.11 or later, or the `tomli` package.
+
+## How it stays current
+
+Zensical releases about once a week, so any snapshot ages fast. Before a version-dependent answer the skill runs `check_latest.py`. If PyPI or the docs repository has moved, it reads the changed pages and answers from the new text. If the network is blocked, it uses web search when it can, and otherwise answers from the snapshot and says it may be out of date.
+
+## Refresh the snapshot
+
+1. Update `zensical/references/official-docs/` from zensical/docs. `python3 zensical/scripts/fetch_docs.py --diff` lists the changed pages.
+2. Update the version and docs commit in `zensical/scripts/check_latest.py` and `zensical/SKILL.md`, and `SNAPSHOT_VERSION` and `SNAPSHOT_PLUGINS` in `zensical/scripts/lint_config.py`.
+3. Install the new Zensical and run `python3 tests/behaviour/run.py`. Each failure points at a sentence to re-check.
+4. Raise `version` in `.claude-plugin/marketplace.json`. Installed copies only update when it changes.
+5. Keep the `description` line in `zensical/SKILL.md` free of `: ` (colon and space), which breaks the unquoted YAML.
 
 ## What was checked
 
-- Tested on Zensical 0.1.1 in a sandbox: the starter config builds clean with `zensical build --clean --strict`; `lint_config.py` was regression-tested on about 40 configs; the scripts were run from a fresh unzip.
-- An independent review of facts and scripts produced 12 findings, all fixed. The skill-creator validator passes on the final package.
-- Not tested: the skill has not been run inside claude.ai, so whether Claude picks the right reference for a given question is unconfirmed. Directives were not run (they need a Spark wheel). The Mermaid front-matter config is from the docs only. `edit_uri` defaults were read from source. zensical.org was not reachable from the build sandbox, so the docs were read from the GitHub source repo. Release notes after 0.1.0 were not read.
+- The main behaviour claims were tested on Zensical 0.1.8 on Linux with `tests/behaviour`: all 89 cases passed.
+- The starter config builds with `zensical build --clean --strict`.
+- The marketplace passes `claude plugin validate` and installs in Claude Code from a local copy.
+- Not tested: running this version of the skill inside claude.ai, and Directives (they need a Spark wheel). The Mermaid front-matter configuration comes from the docs only.
 
-## Sources
+In the notes, tags such as `[tested 0.1.8]`, `[source]` and `[docs]` say how each claim is known.
 
-- https://zensical.org/docs/
-- https://github.com/zensical/docs
-- https://pypi.org/project/zensical/
-- https://support.claude.com/en/articles/12512198-how-to-create-custom-skills
-- https://support.claude.com/en/articles/12512180-use-skills-in-claude
+## License and credits
+
+Zensical and its documentation are by Zensical LLC. The pages in `zensical/references/official-docs/` are copied from [zensical/docs](https://github.com/zensical/docs) under the MIT license ([license text](zensical/references/official-docs/LICENSE-docs-mirror.md)).
+
+No license has been chosen yet for the rest of this repository, so normal copyright applies to it.
